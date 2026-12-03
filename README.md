@@ -55,6 +55,8 @@ Bulk imports are queued as `ImportJob` rows and processed one at a time by an in
 - **Send as text:** the recipe, or every recipe in the meal, written out as plain text, with amounts at the current servings. On a phone this and "Send link" open the share sheet; on a desktop they copy to the clipboard.
 - **Print:** a recipe prints from its own page, with buttons, the tab bar and timer styling stripped by the print stylesheet. A meal opens `/m/:id/print`, which lays out every recipe at its scaled amounts, one per page, and opens the print dialog. "Save as PDF" in that dialog makes a file to send.
 
+Everything else on the server needs a login; only `/s/<token>`, photos (random file names) and the login page are public. Since a share link reveals the app's address, wrong passwords are limited (`server/src/loginLimit.ts`): after 10 from one IP address, or 30 for one email from anywhere, logins are refused for 15 minutes, even with the right password. Unknown emails take as long to reject as real ones, so the login can't reveal which accounts exist. The counts are in memory and reset when the server restarts.
+
 ## Claude connector (MCP)
 
 The server exposes an MCP endpoint at `/mcp/<token>` with these tools:
