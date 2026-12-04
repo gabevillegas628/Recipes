@@ -6,6 +6,7 @@ import { AddToMeal } from '../components/AddToMeal';
 import { GroceryPicker } from '../components/GroceryPicker';
 import { MealSwitcher, recipeQuery, useMealParam } from '../components/MealSwitcher';
 import { ServingsControl } from '../components/ServingsControl';
+import { RecipeTableView } from '../components/RecipeTableView';
 import { recipeText, ShareSheet } from '../components/ShareSheet';
 import { StepText } from '../components/StepText';
 import { scaleIngredient } from '../scale';
@@ -24,7 +25,7 @@ export function RecipeDetailPage() {
 function RecipeView({ recipe }: { recipe: Recipe }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const img = imageUrl(recipe.image);
   const mealId = useMealParam();
 
@@ -36,6 +37,19 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
   const [picking, setPicking] = useState(false);
   const [choosingMeal, setChoosingMeal] = useState(false);
   const [sharing, setSharing] = useState(false);
+  // In the URL so Back from cook mode or a reload keeps the view.
+  const tableView = params.get('view') === 'table';
+  const setTableView = (on: boolean) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (on) next.set('view', 'table');
+        else next.delete('view');
+        return next;
+      },
+      { replace: true },
+    );
+  const canTable = recipe.ingredients.length > 0 && recipe.instructions.length > 0;
 
   const favorite = useMutation({
     mutationFn: () => api.setFavorite(recipe.id, !recipe.favorite),
@@ -146,25 +160,42 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
         </Link>
       </div>
 
+      {canTable && (
+        <div className="segmented recipe-view-toggle">
+          <button type="button" className={tableView ? '' : 'on'} onClick={() => setTableView(false)}>
+            List
+          </button>
+          <button type="button" className={tableView ? 'on' : ''} onClick={() => setTableView(true)}>
+            Table
+          </button>
+        </div>
+      )}
+
       <div className="ingredients-header">
-        <h2>Ingredients</h2>
+        <h2>{tableView && canTable ? 'Recipe' : 'Ingredients'}</h2>
         <ServingsControl servings={recipe.servings} scale={scale} onChange={setScale} />
       </div>
       {scale !== 1 && (
         <p className="muted small">Amounts adjusted. Quantities mentioned in the steps are as written.</p>
       )}
-      <CheckSections
-        sections={recipe.ingredients}
-        kind="ingredients"
-        render={(item) => scaleIngredient(item, scale)}
-      />
+      {tableView && canTable ? (
+        <RecipeTableView recipe={recipe} scale={scale} />
+      ) : (
+        <>
+          <CheckSections
+            sections={recipe.ingredients}
+            kind="ingredients"
+            render={(item) => scaleIngredient(item, scale)}
+          />
 
-      <h2>Instructions</h2>
-      <CheckSections
-        sections={recipe.instructions}
-        kind="steps"
-        render={(item) => <StepText text={item} recipeTitle={recipe.title} />}
-      />
+          <h2>Instructions</h2>
+          <CheckSections
+            sections={recipe.instructions}
+            kind="steps"
+            render={(item) => <StepText text={item} recipeTitle={recipe.title} />}
+          />
+        </>
+      )}
 
       {recipe.notes && (
         <>

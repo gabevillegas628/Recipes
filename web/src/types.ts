@@ -38,6 +38,20 @@ export interface PrepPlan {
   bowls: { step: number; label: string; items: { ingredient: number; note: string | null }[] }[];
 }
 
+/**
+ * A recipe as a tree for the tabular view. Inputs index the recipe's ingredient
+ * lines (counted across sections) or earlier actions; the last action is the dish.
+ */
+export interface RecipeTable {
+  setup: string[];
+  actions: {
+    label: string;
+    detail: string | null;
+    step: number;
+    inputs: { kind: 'ingredient' | 'action'; index: number; note: string | null }[];
+  }[];
+}
+
 export type RecipeInput = Omit<Recipe, 'id' | 'image' | 'needsReview' | 'shareToken' | 'createdAt' | 'updatedAt'> & {
   /** Omit to keep the current image, a URL to download a new one, or null to remove it. */
   imageUrl?: string | null;

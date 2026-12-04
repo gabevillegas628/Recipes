@@ -65,6 +65,7 @@ model Recipe {
   groceryItems    GroceryItem[]
   mealRecipes     MealRecipe[]
   prep            RecipePrep?
+  table           RecipeTable?
   ingredientIndex RecipeIngredients?
 
   @@index([createdAt])
@@ -160,6 +161,17 @@ model RecipePrep {
   recipeId  String   @id
   hash      String
   plan      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Cached tabular layout (see src/table.ts). Rebuilt when the recipe's
+/// ingredients or steps no longer match the hash.
+model RecipeTable {
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipeId  String   @id
+  hash      String
+  table     Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

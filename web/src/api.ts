@@ -30,6 +30,7 @@ import type {
   PlanItem,
   PlanSuggestion,
   PrepPlan,
+  RecipeTable,
   ImportJob,
   ImportResult,
   Recipe,
@@ -89,6 +90,7 @@ export const api = {
   },
   getRecipe: (id: string) => request<Recipe>(`/api/recipes/${id}`),
   getPrep: (id: string) => request<PrepPlan>(`/api/recipes/${id}/prep`),
+  getTable: (id: string) => request<RecipeTable>(`/api/recipes/${id}/table`),
   createRecipe: (input: RecipeInput) => request<Recipe>('/api/recipes', json('POST', input)),
   updateRecipe: (id: string, input: RecipeInput) =>
     request<Recipe>(`/api/recipes/${id}`, json('PUT', input)),

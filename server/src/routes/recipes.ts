@@ -4,6 +4,7 @@ import { requireAuth } from '../auth.js';
 import { prisma } from '../db.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { getPrepPlan, PrepError } from '../prep.js';
+import { getRecipeTable, TableError } from '../table.js';
 import { recipeInput } from '../recipeInput.js';
 import {
   createRecipe,
@@ -72,6 +73,19 @@ export async function recipeRoutes(app: FastifyInstance) {
       return plan;
     } catch (err) {
       if (err instanceof PrepError) return reply.code(503).send({ error: err.message });
+      throw err;
+    }
+  });
+
+  /** The recipe as a tree for the tabular view. Slow the first time (AI). */
+  app.get('/api/recipes/:id/table', async (request, reply) => {
+    const { id } = idParams.parse(request.params);
+    try {
+      const table = await getRecipeTable(id);
+      if (!table) return reply.code(404).send({ error: 'Recipe not found' });
+      return table;
+    } catch (err) {
+      if (err instanceof TableError) return reply.code(503).send({ error: err.message });
       throw err;
     }
   });

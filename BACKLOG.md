@@ -3,6 +3,15 @@
 Ideas that are agreed in principle but not built yet, with what's still to decide.
 Newest thinking first within each section.
 
+## Recipes
+
+- **Table view is an experiment.** The List / Table toggle on a recipe (tabular
+  Cooking-for-Engineers layout, `server/src/table.ts`) is on trial. If it doesn't
+  earn its place, revert everything after `a39135c` (the commit before it) and
+  drop the `RecipeTable` table with a new migration. To decide: does it hold up on
+  complex recipes, and should the app hide it for recipes that make a tall,
+  skinny tree?
+
 ## Reminders and tasks
 
 - **Projects, not just tasks.** Some deadline tasks are really several steps:

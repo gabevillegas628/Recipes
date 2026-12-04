@@ -4800,3 +4800,124 @@ div.note-body li.note-check {
     text-decoration: none;
   }
 }
+
+/* Tabular recipe (Cooking-for-Engineers style), the "Table" view of a recipe. */
+.recipe-view-toggle {
+  max-width: 260px;
+  margin: 24px 0 0;
+}
+
+.recipe-table-status {
+  margin: 16px 0;
+}
+
+.recipe-table-scroll {
+  overflow-x: auto;
+  margin: 8px 0 16px;
+}
+
+.recipe-table {
+  border-collapse: collapse;
+  border: 2px solid var(--accent);
+  background: var(--surface);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.recipe-table td {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+
+.recipe-table-setup {
+  text-align: center;
+  background: var(--accent-soft);
+}
+
+.recipe-table-ingredient {
+  min-width: 11em;
+}
+
+.recipe-table-action {
+  min-width: 4.5em;
+  max-width: 9em;
+  text-align: center;
+  font-weight: 600;
+}
+
+.recipe-table-detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.recipe-table-gap {
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .recipe-table {
+    font-size: 14px;
+  }
+
+  .recipe-table td {
+    padding: 5px 6px;
+  }
+
+  .recipe-table-ingredient {
+    min-width: 8em;
+  }
+
+  .recipe-table-action {
+    min-width: 3.5em;
+    max-width: 6.5em;
+  }
+
+  .recipe-table-detail {
+    font-size: 12px;
+  }
+}
+
+.recipe-table-steps {
+  margin: 8px 0 24px;
+}
+
+.recipe-table-steps summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.recipe-table-steps ol {
+  padding-left: 1.4em;
+}
+
+.recipe-table-steps li {
+  margin: 6px 0;
+}
+
+@media print {
+  .recipe-view-toggle {
+    display: none !important;
+  }
+
+  .recipe-table {
+    border-color: #000;
+    font-size: 11pt;
+  }
+
+  .recipe-table td {
+    border-color: #000;
+  }
+
+  .recipe-table-setup {
+    background: none;
+  }
+
+  /* Opened for printing by RecipeTableView; the toggle itself isn't needed on paper. */
+  .recipe-table-steps summary {
+    display: none;
+  }
+}
