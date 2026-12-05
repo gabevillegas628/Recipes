@@ -84,7 +84,12 @@ export interface FetchedResource {
 
 export async function safeFetch(
   input: string,
-  { accept, maxBytes, timeoutMs = 15_000 }: { accept: string; maxBytes: number; timeoutMs?: number },
+  {
+    accept,
+    maxBytes,
+    timeoutMs = 15_000,
+    userAgent = USER_AGENT,
+  }: { accept: string; maxBytes: number; timeoutMs?: number; userAgent?: string },
 ): Promise<FetchedResource> {
   let url: URL;
   try {
@@ -105,7 +110,7 @@ export async function safeFetch(
         signal,
         dispatcher,
         headers: {
-          'User-Agent': USER_AGENT,
+          'User-Agent': userAgent,
           Accept: accept,
           'Accept-Language': 'en-US,en;q=0.9',
         },
