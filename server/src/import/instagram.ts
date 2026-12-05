@@ -41,7 +41,20 @@ export interface InstagramPage {
   embedError?: string;
   embedStatus?: number;
   /** The post page, tried when the embed page didn't give the post. */
+  /** Both pages were rate-limited, so the embed page was asked for again after a pause. */
+  retried?: boolean;
   postPage?: { finalUrl?: string; bytes?: number; error?: string; status?: number; ogDescription?: boolean };
+}
+
+/** Instagram couldn't be read at all; carries what each attempt got, for the logs. */
+export class InstagramFetchError extends FetchError {
+  constructor(
+    message: string,
+    status: number | undefined,
+    public page: InstagramPage,
+  ) {
+    super(message, status);
+  }
 }
 
 /** Instagram serves link-preview crawlers the post's caption and picture in its meta tags. */
@@ -107,9 +120,33 @@ export async function fetchInstagramPost(code: string): Promise<{ post: Instagra
 
   const post = await postPagePost(code, page);
   if (post) return { post, page: { ...page, loginWall: false, source: 'post-page' } };
-  if (embedFailure && page.postPage?.error) throw embedFailure;
+
+  // Instagram rate-limits server addresses (HTTP 429). When both pages were turned away
+  // that way, wait a moment and ask for the embed page once more.
+  if (page.embedStatus === 429 && page.postPage?.status === 429) {
+    page.retried = true;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    try {
+      const res = await safeFetch(`https://www.instagram.com/p/${code}/embed/captioned/`, {
+        accept: 'text/html',
+        maxBytes: 8 * 1024 * 1024,
+      });
+      const html = res.body.toString('utf8');
+      const retried = embedMarkupPost(cheerio.load(html)) ?? scriptDataPost(html, code);
+      if (retried) return { post: retried, page: { ...page, source: 'embed' } };
+    } catch (err) {
+      embedFailure = err;
+    }
+  }
+
+  if (embedFailure && page.postPage?.error) {
+    const { error, status } = errorInfo(embedFailure);
+    throw new InstagramFetchError(error, status, page);
+  }
   return { post: null, page };
 }
+
+const RETRY_DELAY_MS = 2500;
 
 function embedMarkupPost($: cheerio.CheerioAPI): InstagramPost | null {
   const caption = $('.Caption').first();

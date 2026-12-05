@@ -7,6 +7,7 @@ import { ImportError, NoRecipeFoundError, RecipeNotInPostError } from './errors.
 import {
   canonicalInstagramUrl,
   fetchInstagramPost,
+  InstagramFetchError,
   instagramShortcode,
   recipeLinksIn,
 } from './instagram.js';
@@ -145,6 +146,7 @@ async function readInstagram(code: string, log: Record<string, unknown>): Promis
     fetched = await fetchInstagramPost(code);
   } catch (err) {
     log.stage = 'fetch';
+    if (err instanceof InstagramFetchError) Object.assign(log, err.page);
     if (err instanceof FetchError && err.status) log.httpStatus = err.status;
     log.fetchError = err instanceof Error ? err.message : String(err);
     throw new ImportError(
