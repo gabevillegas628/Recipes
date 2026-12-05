@@ -104,6 +104,12 @@ async function extractFromWebPage(sourceUrl: string): Promise<Extracted> {
 const NOT_IN_CAPTION =
   "This post's caption doesn't include the recipe. Creators often put it in the comments, on their website, or send it by DM. If you can get the text, use Paste text.";
 
+const INSTAGRAM_UNREACHABLE =
+  "Instagram wouldn't show this post to Mise right now (it does this to servers sometimes). Try again in a bit, or open the post, copy the caption, and use Paste text.";
+
+const POST_UNREADABLE =
+  "Couldn't read this Instagram post: Instagram sent back a page without it. If the post is public, open it, copy the caption, and use Paste text.";
+
 const CAPTION_UNREADABLE =
   "Couldn't read this post's caption: Instagram may have shown a login page instead. Open the post, copy the caption, and use Paste text.";
 
@@ -141,7 +147,11 @@ async function readInstagram(code: string, log: Record<string, unknown>): Promis
     log.stage = 'fetch';
     if (err instanceof FetchError && err.status) log.httpStatus = err.status;
     log.fetchError = err instanceof Error ? err.message : String(err);
-    throw new ImportError("Couldn't read this Instagram post. It may be private or deleted.");
+    throw new ImportError(
+      err instanceof FetchError && err.status === 404
+        ? "Couldn't find this Instagram post. It may be private or deleted."
+        : INSTAGRAM_UNREACHABLE,
+    );
   }
   const { post, page } = fetched;
   Object.assign(log, page, {
@@ -152,9 +162,7 @@ async function readInstagram(code: string, log: Record<string, unknown>): Promis
   });
   if (!post) {
     log.stage = 'parse';
-    throw new ImportError(
-      page.loginWall ? CAPTION_UNREADABLE : "Couldn't read this Instagram post. It may be private or deleted.",
-    );
+    throw new ImportError(page.loginWall ? CAPTION_UNREADABLE : POST_UNREADABLE);
   }
 
   const links = recipeLinksIn(post.caption);
